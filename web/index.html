@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="theme-color" content="#121316">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>IMP AUDIO DLMS</title>
+<style>
+:root{
+  --bg:#121316;--card:#1b1d22;--brd:#2f343d;--t:#f2f4f8;--m:#8b93a1;
+  --acc:#ff8c1a;--acc2:#ffb057;--grn:#25c26e;--red:#e53935;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;max-width:100%;overflow-x:clip;margin:0;padding:0;background:var(--bg);color:var(--t);font:13px/1.35 system-ui,-apple-system,sans-serif}
+body{padding-bottom:68px}
+
+#splash{position:fixed;inset:0;z-index:50;background:#141518;display:flex;flex-direction:column;justify-content:space-between;padding:22px 20px}
+#splash.hide{display:none}
+.sp-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sp-brand{font-size:18px;font-weight:900;letter-spacing:.5px;color:#fff}
+.sp-stat{font-size:13px;color:var(--m);font-weight:600;flex:1;padding-left:6px}
+.btn-scan-top{padding:11px 28px;border-radius:6px;border:1px solid #3c414b;background:linear-gradient(#2d3139,#1e2127);color:#fff;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 3px 8px #0006}
+.sp-mid{display:flex;flex-direction:column;align-items:center;justify-content:center;margin:auto 0}
+.sp-logo{width:100%;max-width:340px;height:auto;object-fit:contain;filter:drop-shadow(0 8px 24px #000a)}
+.sp-bot{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.rot-txt{color:var(--acc);font-size:13px;font-weight:600}
+.sp-act{display:flex;align-items:center;justify-content:center;gap:18px;width:100%}
+.dots-box{padding:10px 26px;border-radius:6px;border:1px solid #2d323b;background:#1b1e24;color:var(--m);letter-spacing:4px;font-weight:900}
+.btn-demo-link{background:none;border:none;color:#cfd6e2;font-size:13.5px;text-decoration:underline;cursor:pointer;padding:8px}
+.sp-foot{font-size:11px;color:#68707e;line-height:1.5;margin-top:4px}
+
+header{position:sticky;top:0;z-index:20;background:#181a1f;border-bottom:1px solid #2b2f38;display:flex;align-items:center;gap:8px;padding:7px 10px}
+.hd-logo{height:30px;width:auto;object-fit:contain}
+.hd-info{display:flex;flex-direction:column;gap:2px;min-width:66px}
+.hd-title{font-size:11px;font-weight:800;color:#7fd8ff;letter-spacing:.4px}
+.hd-badge{display:inline-block;padding:2px 6px;border-radius:3px;background:#b71c1c;color:#fff;font-size:9.5px;font-weight:800;text-align:center;letter-spacing:.5px}
+.hd-badge.on{background:#1b8a4b}
+.hd-btns{display:flex;align-items:center;gap:5px;margin-left:auto}
+.hbtn{height:32px;padding:0 10px;border-radius:5px;border:1px solid #353a45;background:linear-gradient(#2c3038,#1f2228);color:#e6ebf2;font-size:11px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.hbtn.con{background:linear-gradient(#1f5c3a,#143d26);border-color:#2c7a4e;color:#69f0ae}
+.hbtn.con.on{background:linear-gradient(#25854e,#185934);color:#fff}
+.hbtn.ico{width:32px;padding:0;font-size:14px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:6px;background:#14161a;border-top:1px solid #2c303a;padding:6px 8px}
+nav button{flex:1;height:50px;border-radius:6px;border:1px solid #2b303a;background:linear-gradient(#262a32,#191b20);color:var(--m);font-size:10.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+nav button svg{width:18px;height:18px;fill:currentColor}
+nav button.on{color:var(--acc);border-color:#593a1e;background:linear-gradient(#2e2722,#1c1917);box-shadow:inset 0 2px 0 var(--acc)}
+main{padding:8px;max-width:100%}
+.card{background:var(--card);border:1px solid var(--brd);border-radius:8px;padding:10px;margin-bottom:9px}
+.ctitle{font-size:11.5px;font-weight:800;color:#d6dde8;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+
+.fbank{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;background:#15171b;border:1px solid #282c34;border-radius:8px;padding:8px 4px;margin-bottom:9px}
+.fcol{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;overflow:hidden}
+.ftrack-wrap{position:relative;width:100%;height:260px;display:flex;justify-content:center;align-items:center;overflow:hidden;touch-action:none}
+.fscale{position:absolute;left:2px;top:14px;bottom:14px;display:flex;flex-direction:column;justify-content:space-between;font:600 8.5px ui-monospace,monospace;color:#788292;pointer-events:none}
+.fscale span::after{content:' -';color:#454d5c}
+.fvu{position:absolute;right:3px;top:14px;bottom:14px;width:3.5px;background:#0d0f12;border-radius:2px;overflow:hidden;display:flex;flex-direction:column-reverse}
+.fvu i{display:block;width:100%;height:0%;background:linear-gradient(to top,#25c26e 70%,#ffc107 90%,#ff3b3b 100%);transition:height .06s}
+.fgr{position:absolute;right:8px;top:14px;bottom:14px;width:3.5px;background:#0d0f12;border-radius:2px;overflow:hidden;display:flex;flex-direction:column}
+.fgr i{display:block;width:100%;height:0%;background:linear-gradient(to bottom,#ff9800 50%,#ff3b3b 100%);transition:height .06s}
+.gr-lbl{position:absolute;top:2px;right:2px;font:800 7.5px ui-monospace,monospace;color:#ff9800;letter-spacing:-.3px;opacity:0;transition:opacity .1s}
+.gr-lbl.on{opacity:1}
+input[type=range].vfader{-webkit-appearance:none;appearance:none;position:absolute;width:240px;height:32px;background:transparent;transform:rotate(-90deg);cursor:pointer;margin:0;touch-action:none}
+input[type=range].vfader::-webkit-slider-runnable-track{height:5px;background:#0c0e11;border:1px solid #2e3440;border-radius:3px}
+input[type=range].vfader::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:28px;margin-top:-12.5px;border-radius:3px;border:1px solid #111;background:linear-gradient(90deg,#cfd6e0 38%,#ff8c1a 38% 62%,#cfd6e0 62%);box-shadow:0 2px 5px #000a}
+.btn-on{width:100%;padding:7px 1px;border-radius:4px;border:1px solid #353b46;background:linear-gradient(#2d323c,#1e2128);color:#fff;font-size:10px;font-weight:800;cursor:pointer}
+.btn-on.mute{background:linear-gradient(#8e2424,#5c1515);border-color:#b71c1c;color:#ffcdd2}
+.ch-tag{width:100%;padding:6px 1px;border-radius:4px;background:#1d2026;border:1px solid #2b303a;text-align:center;font-size:9.5px;font-weight:800;color:#cfd6e2;cursor:pointer;white-space:nowrap}
+
+.rt-svg{width:100%;height:145px;display:block;background:#14161a;border:1px solid #282c34;border-radius:6px}
+.subtabs{display:flex;gap:4px;overflow-x:auto;margin-bottom:9px;padding-bottom:2px}
+.subtabs button{flex:1;min-width:62px;padding:8px 6px;border-radius:5px;border:1px solid #2f343e;background:#1e2128;color:#b0b8c6;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
+.subtabs button.on{background:var(--acc);border-color:#ffb057;color:#111}
+.ch-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.ch-name{display:flex;align-items:center;gap:6px;font-weight:800;font-size:12.5px}
+.ch-name::before{content:'';width:3px;height:14px;background:var(--acc);border-radius:2px}
+.ch-val{font:700 11.5px ui-monospace,monospace;color:var(--acc2)}
+.hvu{width:100%;height:10px;background:#0d0f12;border:1px solid #282c34;border-radius:3px;padding:1.5px;margin-bottom:8px}
+.hvu i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#25c26e 70%,#ffc107 90%,#ff3b3b 100%);border-radius:2px}
+.hslider-row{display:flex;align-items:center;gap:6px;margin:8px 0}
+.step-btn{width:32px;height:32px;border-radius:5px;border:1px solid #353b46;background:#242830;color:#fff;font-weight:800;cursor:pointer;flex:none}
+input[type=range].hfader{-webkit-appearance:none;appearance:none;flex:1;height:32px;background:transparent;min-width:0;touch-action:pan-y}
+input[type=range].hfader::-webkit-slider-runnable-track{height:6px;background:#0d0f12;border:1px solid #2f3540;border-radius:3px}
+input[type=range].hfader::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:26px;margin-top:-11px;border-radius:3px;border:1px solid #000;background:linear-gradient(90deg,#dfe5ee 35%,var(--acc) 35% 65%,#dfe5ee 65%)}
+.btn-grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}
+.btn-full{width:100%;margin-top:6px}
+.gbtn{padding:9px 4px;border-radius:5px;border:1px solid #343944;background:linear-gradient(#292d36,#1c1f25);color:#cfd6e2;font-size:10.5px;font-weight:800;text-align:center;cursor:pointer}
+.gbtn.on{background:linear-gradient(#ff9800,#d97200);border-color:#ffb74d;color:#111}
+.gbtn.red{background:linear-gradient(#4a2020,#2e1414);border-color:#7a2e2e;color:#ff8a80}
+.gbtn.red.on{background:linear-gradient(#e53935,#b71c1c);color:#fff}
+
+canvas{width:100%;height:155px;display:block;border-radius:6px;background:#111317;border:1px solid #292e38}
+.leg{display:flex;gap:14px;flex-wrap:wrap;margin-top:7px;font-size:11px;font-weight:700;color:#cfd6e2}
+.leg span{display:flex;align-items:center;gap:5px}
+.leg i{width:11px;height:11px;border-radius:2px;display:inline-block}
+.row{display:flex;align-items:center;gap:8px;margin:7px 0}
+.row label{width:68px;flex:none;font-size:11.5px;font-weight:700;color:var(--m)}
+.row output{width:72px;flex:none;text-align:right;background:#111317;border:1px solid #2d323d;border-radius:4px;padding:6px;font:700 11.5px ui-monospace,monospace;color:var(--acc2)}
+.lbox{display:flex;gap:12px;align-items:center;margin-top:8px}
+#lprev{width:140px;height:105px;border:2px solid var(--acc);border-radius:6px;background:#000;flex:none}
+
+.gval{width:100%;text-align:center;font:700 10px ui-monospace,monospace;color:var(--acc2);cursor:pointer;padding:2px 0}
+.btn-on.ph{padding:5px 1px}
+.btn-on.ph.on{background:linear-gradient(#2a5d8f,#17395a);border-color:#4fc3f7;color:#e1f5fe}
+.note{font-size:11px;color:var(--m);line-height:1.45;font-weight:600;text-transform:none;letter-spacing:0}
+.rt2{height:auto;aspect-ratio:420/150}
+.rb{cursor:pointer}
+.rb rect{fill:#1d2027;stroke:#363c47;stroke-width:1}
+.rb text{fill:#8b93a1;font:700 9px sans-serif;text-anchor:middle;pointer-events:none}
+.rb.on rect{fill:#19344f;stroke:#4fc3f7}.rb.on text{fill:#e1f5fe}
+.rb.mt rect{fill:#5c1515;stroke:#e53935}.rb.mt text{fill:#ffcdd2}
+.rb.lbl rect{fill:#232730;stroke:#454c59}.rb.lbl text{fill:#fff}
+.rb:active rect{stroke:var(--acc)}
+.pbar{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.pbtn{padding:8px 2px;border-radius:5px;border:1px solid #343944;background:linear-gradient(#292d36,#1c1f25);color:#cfd6e2;font-size:10px;font-weight:800;text-align:center;cursor:pointer;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pbtn small{display:block;font-size:8.5px;font-weight:700;color:#8b93a1;overflow:hidden;text-overflow:ellipsis}
+.pbtn.on{background:linear-gradient(#ff9800,#d97200);border-color:#ffb74d;color:#111}.pbtn.on small{color:#2b1b00}
+.pbtn.empty{opacity:.45}
+.modal{position:fixed;inset:0;z-index:60;background:#000b;display:none;align-items:center;justify-content:center;padding:14px}
+.modal.on{display:flex}
+.mbox{background:#1b1d22;border:1px solid #3a404c;border-radius:10px;padding:14px;max-width:440px;width:100%;max-height:90vh;overflow:auto}
+.mbox h3{margin:0 0 10px;font-size:14px;color:#fff}
+.diag{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.dcell{background:#14161a;border:1px solid #282c34;border-radius:6px;padding:8px}
+.dcell b{display:block;font-size:10px;color:var(--m);font-weight:700;margin-bottom:2px}
+.dcell span{font:700 14px ui-monospace,monospace;color:var(--acc2)}
+.dcell span.ok{color:var(--grn)}.dcell span.bad{color:var(--red)}
+.srow{display:flex;gap:6px;align-items:center;margin:6px 0}
+.srow>label{width:76px;flex:none;font-size:11.5px;font-weight:700;color:var(--m)}
+.srow .btn-grid4{flex:1;margin-top:0}
+.aestep{display:flex;gap:6px;margin-top:8px}
+.aestep .gbtn{flex:1}
+.aetbl{width:100%;border-collapse:collapse;margin-top:8px;font:700 11px ui-monospace,monospace;color:#cfd6e2}
+.aetbl td,.aetbl th{border-bottom:1px solid #2a2f38;padding:4px 3px;text-align:right}.aetbl th{color:var(--m);font-weight:700}
+.aetbl td:first-child,.aetbl th:first-child{text-align:left}
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="sp-top">
+    <div class="sp-brand">IMP AUDIO</div>
+    <div class="sp-stat" id="bleStat">Tidak ketemu</div>
+    <button class="btn-scan-top" id="btnSplashScan">Scan</button>
+  </div>
+  <div class="sp-mid">
+    <img id="splashLogo" src="logo-imp.png" class="sp-logo" alt="IMP AUDIO" onerror="this.style.display='none'">
+  </div>
+  <div class="sp-bot">
+    <div class="rot-txt">Putar HP ke mode lanskap</div>
+    <div class="sp-act">
+      <div class="dots-box">••••</div>
+      <button class="btn-demo-link" id="btnSplashDemo">Masuk tanpa alat</button>
+    </div>
+    <div class="sp-foot">IMP AUDIO DLMS 204 PRO • 48kHz DSP<br>Bluetooth Low Energy Control</div>
+  </div>
+</div>
+
+<header>
+  <img id="hdrLogo" src="logo-imp.png" class="hd-logo" alt="IMP" onerror="this.style.display='none'">
+  <div class="hd-info">
+    <span class="hd-title" id="nm">IMP AUDIO</span>
+    <span class="hd-badge" id="bleBadge">OFFLINE</span>
+  </div>
+  <div class="hd-btns">
+    <button class="hbtn con" id="bleBtn">CONNECT</button>
+    <button class="hbtn" id="btnQuickSave">SIMPAN</button>
+    <button class="hbtn ico" id="btnHome" title="Mixer">⌂</button>
+    <button class="hbtn ico" id="btnMenu" title="Sistem">☰</button>
+  </div>
+</header>
+
+<main id="v"></main>
+
+<nav id="nv">
+  <button data-t="0" class="on">
+    <svg viewBox="0 0 24 24"><path d="M7 3v18h2V3H7zm8 0v18h2V3h-2zM5 8h6v3H5V8zm8 5h6v3h-6v-3z"/></svg>
+    <span>MIXER</span>
+  </button>
+  <button data-t="1">
+    <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+    <span>KANAL</span>
+  </button>
+  <button data-t="2">
+    <svg viewBox="0 0 24 24"><path d="M4 18h2V10H4v8zm4 0h2V6H8v12zm4 0h2v-5h-2v5zm4 0h2V8h-2v10zm4 0h2v-7h-2v7z"/></svg>
+    <span>SINYAL</span>
+  </button>
+  <button data-t="3">
+    <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.5.5 0 0 0-.48-.41h-3.84a.5.5 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.5.5 0 0 0-.59.22L2.74 8.87a.5.5 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
+    <span>SISTEM</span>
+  </button>
+</nav>
+
+<div class="modal" id="mdl"><div class="mbox" id="mbox"></div></div>
+
+
+<script src="shim.js"></script>
+<script>
+const $=s=>document.querySelector(s),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.innerHTML=x;return e};
+const FR=new Array(16,20,25,31.5,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150,4000,5000,6300,8000,10000,12500,16000,18000,20000);
+const BC=new Array('#ff5050','#ff8c1e','#ffd228','#50dc6e','#28d2c8','#508cff','#9664ff','#d25af0','#ff64aa');
+const OUT_COLS=new Array('#ff4d94','#ff9800','#29b6f6','#26a69a');
+const BW=Array.of(Array.of(.7071),Array.of(.5412,1.3066),Array.of(.5098,.6013,.8999,2.5629));
+const BE=Array.of(Array.of(.5773),Array.of(.5219,.8055),Array.of(.5060,.5612,.7109,1.2258));
+
+let P={},ST={slots:new Array(0,0,0,0,0),names:new Array('','','','',''),fw:'1.10',name:'IMP AUDIO',ms:0,br:100,gt:30,ap:0,ps:0};
+let scrollTarget=null,rtaWant=false,rtaSrc=2,installEv=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;});
+if('serviceWorker' in navigator&&!window.__NATIVE_APP&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+const RTA_F=new Array(25,40,63,100,160,250,400,630,1000,1600,2500,4000,6300,10000,14000,18000);
+const AE={collect:false,buf:new Array(),res:null,out:0,house:false};
+let U=new Array(),PF=new Array(),GR=new Array(),VU=new Array(),tab=0,subTab=0,ch=2,bd=0;
+let M=new Array(-90,-90,-90,-90,-90,-90),D={},R=new Array(),pend={},sending=0,rev=0;
+let vCur=new Array(-90,-90,-90,-90,-90,-90);
+
+const NUS_SVC='6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+const NUS_RX='6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+const NUS_TX='6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+let bleDev=null,rxChar=null,txChar=null,rxLine='',logoAck=null,isUploadingLogo=false;
+const enc=new TextEncoder(),dec=new TextDecoder();
+
+async function bleWrite(str){
+  if(!rxChar)return;
+  const data=enc.encode(str);
+  for(let i=0;i<data.length;i+=180){
+    const c=data.subarray(i,i+180);
+    if(rxChar.writeValueWithoutResponse)await rxChar.writeValueWithoutResponse(c);
+    else await rxChar.writeValue(c);
+  }
+}
+
+async function bleWriteLogo(str){
+  if(!rxChar)return;
+  const data=enc.encode(str);
+  const step=240;
+  for(let i=0;i<data.length;i+=step){
+    const c=data.subarray(i,i+step);
+    const isLast=(i+step>=data.length);
+    if(!isLast && rxChar.writeValueWithoutResponse){
+      await rxChar.writeValueWithoutResponse(c);
+    }else{
+      if(rxChar.writeValueWithResponse)await rxChar.writeValueWithResponse(c);
+      else await rxChar.writeValue(c);
+    }
+  }
+}
+
+function handleBleLine(l){
+  if(l.startsWith('M:')){
+    if(isUploadingLogo)return;
+    try{
+      const r=JSON.parse(l.slice(2));
+      M=r.m||M; D=r;
+      if(Array.isArray(r.r))R=r.r;
+      if(r.rev){if(!rev)rev=r.rev;else if(r.rev!=rev&&!sending){rev=r.rev;bleWrite('DUMP\n');}}
+      PF.forEach(f=>f());
+    }catch(e){}
+  }
+  else if(l.startsWith('R:')){
+    try{R=JSON.parse(l.slice(2));if(AE.collect)AE.buf.push(R.slice());PF.forEach(f=>f());}catch(e){}
+  }
+  else if(l.startsWith('K:')){const eq=l.indexOf('=');if(eq>2)P[l.slice(2,eq)]=parseFloat(l.slice(eq+1));}
+  else if(l.startsWith('SYS:')){try{Object.assign(ST,JSON.parse(l.slice(4)));$('#nm').textContent=ST.name||'IMP AUDIO';upd();}catch(e){}}
+  else if(l==='SYNC_DONE'){if(D&&D.rev)rev=D.rev;upd();gr();msg('SYNC');}
+  else if(l.startsWith('MSG:'))msg(l.slice(4));
+  else if(l==='LNEXT'&&logoAck){const fn=logoAck;logoAck=null;fn();}
+}
+
+async function startBleScan(){
+  if(bleDev&&bleDev.gatt.connected){bleDev.gatt.disconnect();return;}
+  if(!navigator.bluetooth){alert('Browser tidak mendukung Bluetooth! Gunakan Google Chrome di HP Android.');return;}
+  try{
+    $('#bleStat').textContent='Memindai...';$('#bleStat').style.color='#ff9800';
+    bleDev=await navigator.bluetooth.requestDevice({filters:new Array({services:new Array(NUS_SVC)})});
+    bleDev.addEventListener('gattserverdisconnected',()=>{
+      rxChar=null;pend={};sending=0;rtaWant=false;AE.collect=false;
+      $('#bleBtn').classList.remove('on');$('#bleBtn').textContent='CONNECT';
+      $('#bleBadge').classList.remove('on');$('#bleBadge').textContent='OFFLINE';
+      $('#bleStat').textContent='Tidak ketemu';$('#bleStat').style.color='#8b93a1';
+    });
+    const srv=await bleDev.gatt.connect(),svc=await srv.getPrimaryService(NUS_SVC);
+    rxChar=await svc.getCharacteristic(NUS_RX);txChar=await svc.getCharacteristic(NUS_TX);
+    await txChar.startNotifications();
+    txChar.addEventListener('characteristicvaluechanged',e=>{
+      rxLine+=dec.decode(e.target.value);let i;
+      while((i=rxLine.indexOf('\n'))>=0){const s=rxLine.slice(0,i).trim();rxLine=rxLine.slice(i+1);if(s)handleBleLine(s);}
+    });
+    $('#bleBtn').classList.add('on');$('#bleBtn').textContent='DISCONNECT';
+    $('#bleBadge').classList.add('on');$('#bleBadge').textContent='ONLINE';
+    $('#splash').classList.add('hide');
+    await bleWrite('DUMP\n');
+    if(tab===2)setRta(true);
+  }catch(e){$('#bleStat').textContent='Tidak ketemu';$('#bleStat').style.color='#e53935';}
+}
+$('#btnSplashScan').onclick=startBleScan;
+$('#bleBtn').onclick=startBleScan;
+$('#btnSplashDemo').onclick=()=>{$('#splash').classList.add('hide');$('#bleBadge').textContent='DEMO';upd();gr();};
+$('#btnHome').onclick=()=>go(0);
+$('#btnMenu').onclick=()=>go(3);
+$('#btnQuickSave').onclick=()=>openSaveModal();
+
+const upd=()=>U.forEach(f=>f()),gr=()=>GR.forEach(f=>f()),K=c=>c<2?'i'+c+'.':'o'+(c-1)+'.';
+const pfx=p=>+(P[p+'fx']??FR[+(P[p+'fi']??18)]);
+const fq=f=>f>=1000?(f/1000).toFixed(2)+' kHz':f.toFixed(f<100?1:0)+' Hz';
+const msg=t=>{const b=$('#bleBadge');b.textContent=t;setTimeout(()=>{b.textContent=rxChar?'ONLINE':'OFFLINE'},2200)};
+
+
+function setRta(on){
+  if(!on&&!rtaWant)return;
+  rtaWant=on;
+  if(rxChar)bleWrite(on?('RTA:1:'+rtaSrc+'\n'):'RTA:0\n').catch(()=>{});
+}
+const sysT={};
+function sysSend(key,v){clearTimeout(sysT[key]);sysT[key]=setTimeout(()=>{bleWrite('SYS:'+key+'='+v+'\n').catch(()=>{})},70);}
+function jump(c,sub,anchor){ch=c;subTab=sub;scrollTarget=anchor||null;go(1);}
+function slotName(i){return(ST.names&&ST.names[i])||(ST.slots[i]?'SLOT '+(i+1):'KOSONG');}
+function cleanName(t){return String(t||'').toUpperCase().replace(/[^A-Z0-9 .\-]/g,'').trim().slice(0,10);}
+function renameSlot(i){
+  if(!ST.slots[i]){msg('SLOT KOSONG');return;}
+  const cur=(ST.names&&ST.names[i])||'';
+  const t=prompt('Nama slot '+(i+1)+' (maks 10 karakter: huruf, angka, spasi, titik, strip)',cur);
+  if(t===null)return;
+  const nm=cleanName(t);
+  bleWrite('PRE:name:'+(i+1)+':'+nm+'\n').catch(()=>{});
+  ST.names[i]=nm||('SLOT '+(i+1));upd();
+}
+function openModal(html){const b=$('#mbox');b.innerHTML='';b.append(html);$('#mdl').classList.add('on');}
+function closeModal(){$('#mdl').classList.remove('on');}
+$('#mdl').onclick=e=>{if(e.target.id==='mdl')closeModal();};
+function openSaveModal(){
+  const w=E('div');w.append(E('h3','','Simpan ke preset'));
+  w.append(E('div','note','Pilih slot untuk menimpa pengaturan sekarang. Slot yang terisi akan tertimpa.'));
+  for(let i=0;i<5;i++){
+    const r=E('div','srow'),b=E('button','gbtn'+(ST.slots[i]?'':' on'),'SIMPAN');
+    r.append(E('label','','SLOT '+(i+1)),E('div','ch-val',slotName(i)+(ST.ap===i+1?' ●':'')));
+    r.lastChild.style.flex='1';b.style.width='84px';
+    b.onclick=()=>{if(!rxChar){alert('Hubungkan Bluetooth terlebih dahulu!');return}if(!ST.slots[i]||confirm('Timpa preset slot '+(i+1)+'?')){bleWrite('PRE:save:'+(i+1)+'\n');closeModal();}};
+    r.append(b);w.append(r);
+  }
+  const c=E('button','gbtn btn-full','TUTUP');c.onclick=closeModal;w.append(c);
+  openModal(w);
+}
+
+async function pump(){if(sending||!rxChar)return;sending=1;while(Object.keys(pend).length>0){const batch=pend;pend={};const body=Object.entries(batch).map(kv=>kv[0]+'='+kv[1]).join('&')+'\n';try{await bleWrite(body);}catch(e){}}sending=0;}
+function put(k,v){P[k]=v;pend[k]=v;pump();gr();}
+
+function sld(p,lb,k,mn,mx,st,fm){
+  const r=E('div','row'),i=E('input','hfader'),o=E('output');
+  i.type='range';i.min=mn;i.max=mx;i.step=st;
+  r.append(E('label','',lb),i,o);
+  i.oninput=()=>{put(k,+i.value);o.textContent=fm(+i.value)};
+  U.push(()=>{const v=+(P[k]??0);i.value=v;o.textContent=fm(v)});
+  p.append(r);
+}
+function lsl(p,lb,k,lo,hf){
+  lo=lo||20;const LR=Math.log(20000/lo),rd=f=>f>=100?Math.round(f):hf?Math.round(f*2)/2:Math.round(f*10)/10;
+  const r=E('div','row'),i=E('input','hfader'),o=E('output');
+  i.type='range';i.min=0;i.max=1000;
+  r.append(E('label','',lb),i,o);
+  i.oninput=()=>{let f=rd(lo*Math.exp(LR*i.value/1000));put(k,f);o.textContent=fq(f)};
+  U.push(()=>{let v=+(P[k]??1000);i.value=1000*Math.log(v/lo)/LR;o.textContent=fq(v)});
+  p.append(r);
+}
+function tog(p,lb,k,c){
+  const b=E('button','gbtn '+(c||''),lb);
+  const u1=()=>b.classList.toggle('on',Number(P[k]||0)===1);
+  b.onclick=()=>{put(k,Number(P[k]||0)===1?0:1);u1()};
+  U.push(u1);p.append(b);
+}
+function seg(p,k,o){
+  const bs=o.map((t,i)=>{const b=E('button','gbtn',t);b.onclick=()=>{put(k,i);u1()};p.append(b);return b});
+  const u1=()=>bs.forEach((b,i)=>b.classList.toggle('on',i===Number(P[k]||0)));
+  U.push(u1);
+}
+
+(function vuLoop(){
+  for(let i=0;i<6;i++){const t=M[i]??-90;if(t>=vCur[i])vCur[i]=t;else vCur[i]=Math.max(-90,vCur[i]-1.2);}
+  for(let i=0;i<VU.length;i++)VU[i]();
+  requestAnimationFrame(vuLoop);
+})();
+function bq(t,f,Q,g){f=Math.min(Math.max(f,8),21600);const w=2*Math.PI*f/48000,s=Math.sin(w),c=Math.cos(w),al=s/(2*Math.max(0.1,Q));let b0,b1,b2,a0,a1,a2;if(t==0){b0=(1-c)/2;b1=1-c;b2=b0;a0=1+al;a1=-2*c;a2=1-al;}else if(t==1){b0=(1+c)/2;b1=-(1+c);b2=b0;a0=1+al;a1=-2*c;a2=1-al;}else{const A=Math.pow(10,g/40);b0=1+al*A;b1=-2*c;b2=1-al*A;a0=1+al/A;a1=-2*c;a2=1-al/A;}return new Array(b0/a0,b1/a0,b2/a0,a1/a0,a2/a0);}
+function mag(q,f){const w=2*Math.PI*f/48000,c1=Math.cos(w),s1=Math.sin(w),c2=Math.cos(2*w),s2=Math.sin(2*w),nr=q[0]+q[1]*c1+q[2]*c2,ni=-(q[1]*s1+q[2]*s2),dr=1+q[3]*c1+q[4]*c2,di=-(q[3]*s1+q[4]*s2);return Math.sqrt((nr*nr+ni*ni)/(dr*dr+di*di)+1e-12)}
+function xoQ(k,x){const on=+P[k+x+'.on'],ty=Math.min(2,Math.max(0,+(P[k+x+'.type']||0))),sl=Math.min(2,Math.max(0,+(P[k+x+'.slope']??1))),f=+(P[k+x+'.f']||1000),t=x=='lp'?0:1;if(!on)return new Array();if(ty==0){if(sl==0)return new Array(bq(t,f,.5,0));const q=BW[sl==1?0:1];return q.concat(q).map(z=>bq(t,f,z,0))}return(ty==1?BW:BE)[sl].map(z=>bq(t,f,z,0))}
+function xoFn(k){const s=xoQ(k,'hp').concat(xoQ(k,'lp'));return f=>s.reduce((m,q)=>m*mag(q,f),1)}
+function peqFn(k){const s=new Array();for(let b=0;b<9;b++){const p=k+'p'+b+'.';if(+P[p+'en']&&Math.abs(+(P[p+'g']||0))>=.05)s.push(bq(2,pfx(p),+(P[p+'q']||1.4),+(P[p+'g']||0)))}return f=>s.reduce((m,q)=>m*mag(q,f),1)}
+function peqPts(k){const a=new Array();for(let b=0;b<9;b++){const p=k+'p'+b+'.';if(+P[p+'en'])a.push({f:pfx(p),g:+(P[p+'g']||0),c:BC[b],s:b==bd})}return a}
+
+function plotMultiXo(cv){
+  const x=cv.getContext('2d'),W=cv.width=cv.clientWidth*2,H=cv.height=cv.clientHeight*2;
+  x.fillStyle='#111317';x.fillRect(0,0,W,H);
+  const X=f=>Math.log(f/20)/Math.log(1000)*(W-24)+18,Y=d=>(6-Math.min(6,Math.max(-36,d)))/42*(H-24)+8;
+  x.strokeStyle='#232832';x.lineWidth=1;
+  new Array(20,100,1000,10000).forEach(f=>{x.beginPath();x.moveTo(X(f),6);x.lineTo(X(f),H-16);x.stroke()});
+  new Array(0,-12,-24,-36).forEach(d=>{x.beginPath();x.moveTo(18,Y(d));x.lineTo(W-6,Y(d));x.stroke()});
+  x.fillStyle='#6c7584';x.font='18px ui-monospace,monospace';
+  new Array(0,-12,-24,-36).forEach(d=>x.fillText(d,2,Y(d)+5));
+  new Array(new Array('20',20),new Array('100',100),new Array('1k',1000),new Array('10k',10000)).forEach(p=>x.fillText(p[0],X(p[1])-8,H-2));
+  for(let o=0;o<4;o++){
+    const fn=xoFn('o'+(o+1)+'.');
+    x.strokeStyle=OUT_COLS[o];x.lineWidth=3.5;x.beginPath();
+    for(let i=18;i<W-6;i+=3){
+      const f=20*Math.pow(1000,(i-18)/(W-24)),y=Y(20*Math.log10(fn(f)));
+      i==18?x.moveTo(i,y):x.lineTo(i,y);
+    }
+    x.stroke();
+  }
+  if(!rxChar){x.fillStyle='#ffb057';x.font='bold 22px sans-serif';x.fillText('Belum terhubung',24,30);}
+}
+
+function plot(cv,fn,lo,hi,pts,col){
+  const x=cv.getContext('2d'),W=cv.width=cv.clientWidth*2,H=cv.height=cv.clientHeight*2;
+  x.fillStyle='#111317';x.fillRect(0,0,W,H);
+  const X=f=>Math.log(f/20)/Math.log(1000)*(W-1),Y=d=>(hi-Math.min(hi,Math.max(lo,d)))/(hi-lo)*(H-8)+4;
+  x.strokeStyle='#232832';x.lineWidth=1;
+  new Array(50,100,200,500,1e3,2e3,5e3,1e4).forEach(f=>{x.beginPath();x.moveTo(X(f),0);x.lineTo(X(f),H);x.stroke()});
+  x.beginPath();x.moveTo(0,Y(0));x.lineTo(W,Y(0));x.stroke();
+  x.strokeStyle=col;x.lineWidth=3.5;x.beginPath();
+  for(let i=0;i<W;i+=3){const f=20*Math.pow(1000,i/(W-1)),y=Y(20*Math.log10(fn(f)));i?x.lineTo(i,y):x.moveTo(i,y)}
+  x.stroke();
+  pts.forEach(p=>{x.fillStyle=p.c;x.beginPath();x.arc(X(p.f),Y(p.g),p.s?11:7,0,7);x.fill()});
+}
+
+function plotDyn(cv,k,isLim,out,chIdx){
+  const x=cv.getContext('2d'),W=cv.width=cv.clientWidth*2,H=cv.height=cv.clientHeight*2;
+  x.fillStyle='#111317';x.fillRect(0,0,W,H);
+  const X=d=>((d+90)/90)*(W-24)+16,Y=d=>H-16-((d+90)/90)*(H-24);
+  x.strokeStyle='#232832';x.lineWidth=1;
+  new Array(-80,-60,-40,-20,0).forEach(d=>{x.beginPath();x.moveTo(X(d),8);x.lineTo(X(d),H-16);x.stroke();x.beginPath();x.moveTo(16,Y(d));x.lineTo(W-8,Y(d));x.stroke()});
+  x.strokeStyle='#3d4654';x.setLineDash(new Array(6,6));x.beginPath();x.moveTo(X(-90),Y(-90));x.lineTo(X(0),Y(0));x.stroke();x.setLineDash(new Array());
+  const on=+P[k+(isLim?'lim.on':'gate.on')],thr=+(P[k+(isLim?'lim.thr':'gate.thr')]||(isLim?-10:-70)),rat=Math.max(1,+(P[k+'lim.rat']||4)),knee=(isLim&&!out)?Math.max(0,+(P[k+'lim.knee']||0)):0,mk=(isLim&&!out)?+(P[k+'lim.mk']||0):0;
+  x.strokeStyle=on?(isLim?'#25c26e':'#ff9800'):'#5c6b7e';x.lineWidth=4;x.beginPath();
+  for(let d=-90;d<=0;d+=1){
+    let o=d;
+    if(on){
+      if(isLim){const ov=d-thr;let gr=0;if(knee>.1&&ov>-knee*.5&&ov<knee*.5){const z=ov+knee*.5;gr=((1/rat)-1)*(z*z)/(2*knee)}else if(ov>=knee*.5){gr=((1/rat)-1)*ov}o=d+gr+mk}
+      else if(d<thr){o=thr+(d-thr)*4}
+    }
+    o=Math.min(0,Math.max(-90,o));d==-90?x.moveTo(X(d),Y(o)):x.lineTo(X(d),Y(o));
+  }
+  x.stroke();
+  x.strokeStyle='#e5393588';x.lineWidth=2;x.beginPath();x.moveTo(X(thr),8);x.lineTo(X(thr),H-16);x.stroke();
+  const lv=Math.min(0,Math.max(-90,M[chIdx]||-90));
+  if(lv>-89){
+    let lo=lv;
+    if(on){
+      if(isLim){const ov=lv-thr;let gr=0;if(knee>.1&&ov>-knee*.5&&ov<knee*.5){const z=ov+knee*.5;gr=((1/rat)-1)*(z*z)/(2*knee)}else if(ov>=knee*.5){gr=((1/rat)-1)*ov}lo=lv+gr+mk}
+      else if(lv<thr){lo=thr+(lv-thr)*4}
+    }
+    lo=Math.min(0,Math.max(-90,lo));
+    x.fillStyle='#fff';x.beginPath();x.arc(X(lv),Y(lo),8,0,7);x.fill();
+  }
+  x.fillStyle='#ffb057';x.font='bold 20px sans-serif';x.fillText('THR '+thr+'dB',X(thr)+6,26);
+}
+
+function mix(m){
+  const fb=E('div','fbank');
+  const names=new Array('IN A','IN B','OUT 1','OUT 2','OUT 3','OUT 4');
+  const grMap=new Array(4,5,0,1,2,3);
+
+  names.forEach((nm,idx)=>{
+    const k=K(idx);
+    const col=E('div','fcol');
+    const tw=E('div','ftrack-wrap');
+    tw.innerHTML='<span class="gr-lbl">GR</span><div class="fscale"><span>+12</span><span>+6</span><span>0</span><span>-6</span><span>-12</span></div><div class="fgr"><i></i></div><div class="fvu"><i></i></div>';
+
+    const vuBar=tw.querySelector('.fvu i');
+    const grBar=tw.querySelector('.fgr i');
+    const grLbl=tw.querySelector('.gr-lbl');
+
+    VU.push(()=>{
+      const v=vCur[idx];
+      const pct=v<=-50?0:Math.min(100,Math.max(0,(v+50)*2));
+      vuBar.style.height=pct+'%';
+      const gIdx=grMap[idx];
+      const limGr=(D.l&&D.l[gIdx])?+D.l[gIdx]:0;
+      const gateGr=(D.t&&D.t[gIdx])?+D.t[gIdx]:0;
+      const maxGr=Math.max(limGr,gateGr);
+      const grPct=maxGr<=0.1?0:Math.min(100,(maxGr/24)*100);
+      grBar.style.height=grPct+'%';
+      grLbl.classList.toggle('on',maxGr>0.2);
+    });
+
+    const sl=E('input','vfader');sl.type='range';sl.min=-12;sl.max=12;sl.step=0.5;
+    const gv=E('div','gval','0.0');gv.title='Ketuk untuk reset 0 dB';
+    sl.oninput=()=>{put(k+'gain',+sl.value);gv.textContent=(+sl.value>0?'+':'')+(+sl.value).toFixed(1);};
+    gv.onclick=()=>{put(k+'gain',0);sl.value=0;gv.textContent='0.0';};
+    U.push(()=>{const v=+(P[k+'gain']??0);sl.value=v;gv.textContent=(v>0?'+':'')+v.toFixed(1);});
+    tw.append(sl);
+
+    const bOn=E('button','btn-on','ON');
+    const updOn=()=>{const isM=Number(P[k+'mute']||0)===1;bOn.textContent=isM?'MUTE':'ON';bOn.classList.toggle('mute',isM);};
+    bOn.onclick=()=>{put(k+'mute',Number(P[k+'mute']||0)===1?0:1);updOn();};
+    U.push(updOn);
+
+    const bPh=E('button','btn-on ph','Ø');bPh.title='Balik fasa 180°';
+    bPh.onclick=()=>{put(k+'inv',Number(P[k+'inv']||0)===1?0:1);updPh();};
+    const updPh=()=>bPh.classList.toggle('on',Number(P[k+'inv']||0)===1);
+    U.push(updPh);
+
+    const tag=E('div','ch-tag',nm);
+    tag.onclick=()=>{ch=idx;subTab=idx<2?0:1;scrollTarget=idx<2?('in'+idx):('out'+idx);go(1);};
+    col.append(tw,gv,bOn,bPh,tag);
+    fb.append(col);
+  });
+  m.append(fb);
+
+  // ---- MASTER OUTPUT ----
+  const mc=E('div','card','<div class="ctitle">MASTER OUTPUT<span class="ch-val" id="mval">0 dB</span></div>');
+  const mval=mc.querySelector('#mval');
+  const mrow=E('div','hslider-row'),mb1=E('button','step-btn','<'),mb2=E('button','step-btn','>'),ms=E('input','hfader');
+  ms.type='range';ms.min=-60;ms.max=0;ms.step=1;
+  const setMs=(v,send)=>{v=Math.max(-60,Math.min(0,Math.round(v)));ST.ms=v;ms.value=v;mval.textContent=(v<=-60?'-∞':v)+' dB';if(send)sysSend('master',v);};
+  ms.oninput=()=>setMs(+ms.value,true);
+  mb1.onclick=()=>setMs((+ST.ms||0)-1,true);
+  mb2.onclick=()=>setMs((+ST.ms||0)+1,true);
+  U.push(()=>setMs(+(ST.ms||0),false));
+  mrow.append(mb1,ms,mb2);mc.append(mrow);
+  const mg=E('div','btn-grid4');mg.style.gridTemplateColumns='repeat(2,1fr)';
+  const bAll=E('button','gbtn red','MUTE SEMUA OUT');
+  const allMuted=()=>[1,2,3,4].every(o=>Number(P['o'+o+'.mute']||0)===1);
+  bAll.onclick=()=>{const nv=allMuted()?0:1;[1,2,3,4].forEach(o=>put('o'+o+'.mute',nv));upd();};
+  U.push(()=>bAll.classList.toggle('on',allMuted()));
+  const bM0=E('button','gbtn','MASTER 0 dB');bM0.onclick=()=>setMs(0,true);
+  mg.append(bAll,bM0);mc.append(mg);
+  m.append(mc);
+
+  // ---- PRESET CEPAT ----
+  const pc=E('div','card','<div class="ctitle">PRESET CEPAT<span class="note">ketuk untuk memanggil</span></div>');
+  const pb=E('div','pbar');
+  for(let i=0;i<5;i++){
+    const b=E('button','pbtn');
+    b.onclick=()=>{if(!ST.slots[i]){msg('SLOT KOSONG');return;}if(!rxChar){msg('OFFLINE');return;}bleWrite('PRE:load:'+(i+1)+'\n');ST.ap=i+1;upd();};
+    U.push(()=>{b.innerHTML='P'+(i+1)+'<small>'+(ST.slots[i]?slotName(i):'KOSONG')+'</small>';b.classList.toggle('empty',!ST.slots[i]);b.classList.toggle('on',ST.ap===i+1&&!!ST.slots[i]);});
+    pb.append(b);
+  }
+  pc.append(pb);m.append(pc);
+
+  // ---- ALUR SINYAL (dapat diketuk) ----
+  const rtCard=E('div','card','<div class="ctitle">ALUR SINYAL<span class="note">ketuk kotak untuk membuka fitur</span></div>');
+  const IN_BOX=new Array(new Array('lbl','',6,18),new Array('mute','Mute',28,28),new Array('gain','GAIN',60,28),new Array('gate','GATE',92,28),new Array('comp','COMP',124,28),new Array('peq','PEQ',156,28));
+  const OUT_BOX=new Array(new Array('xo','XO',0,24),new Array('dly','DLY',26,24),new Array('peq','PEQ',52,24),new Array('lim','LIM',78,24),new Array('gain','GAIN',104,28),new Array('mute','Mute',134,28),new Array('num','',164,16));
+  let svg='<svg class="rt-svg rt2" viewBox="0 0 420 150"><path id="rtLines" fill="none" stroke="#ff5252" stroke-width="1.6"/>';
+  const boxes=(arr,c,x0,y,h)=>{
+    let o='<g transform="translate('+x0+','+y+')">';
+    arr.forEach(b=>{
+      const lab=b[0]==='lbl'?(c===0?'A':'B'):(b[0]==='num'?String(c-1):b[1]);
+      o+='<g class="rb'+(b[0]==='lbl'||b[0]==='num'?' lbl':'')+'" data-a="'+b[0]+'" data-c="'+c+'"><rect x="'+b[2]+'" y="0" width="'+b[3]+'" height="'+h+'" rx="3"/><text x="'+(b[2]+b[3]/2)+'" y="'+(h/2+3)+'">'+lab+'</text></g>';
+    });
+    return o+'</g>';
+  };
+  svg+=boxes(IN_BOX,0,0,26,22)+boxes(IN_BOX,1,0,98,22);
+  for(let o=0;o<4;o++)svg+=boxes(OUT_BOX,o+2,228,4+38*o,22);
+  svg+='</svg>';
+  rtCard.insertAdjacentHTML('beforeend',svg);
+  const svgEl=rtCard.querySelector('svg');
+  const stateOf=(c,a)=>{
+    const k=K(c),on=n=>Number(P[k+n]||0)===1;
+    if(a==='lbl'||a==='num')return'';
+    if(a==='mute')return on('mute')?'mt':'';
+    if(a==='gain')return +(P[k+'gain']||0)!==0?'on':'';
+    if(a==='gate')return on('gate.on')?'on':'';
+    if(a==='comp'||a==='lim')return on('lim.on')?'on':'';
+    if(a==='peq'){for(let b=0;b<9;b++)if(on('p'+b+'.en'))return'on';return'';}
+    if(a==='xo')return(on('hp.on')||on('lp.on'))?'on':'';
+    if(a==='dly')return +(P[k+'dly']||0)>0?'on':'';
+    return'';
+  };
+  const paint=()=>{
+    svgEl.querySelectorAll('.rb').forEach(g=>{
+      const st=stateOf(+g.dataset.c,g.dataset.a);
+      g.classList.toggle('on',st==='on');g.classList.toggle('mt',st==='mt');
+    });
+    const ys=new Array(15,53,91,129);let d='';
+    for(let o=0;o<4;o++){
+      const src=Number(P['o'+(o+1)+'.src']||0);
+      if(src===0||src===2)d+='M190,37 C210,37 210,'+ys[o]+' 226,'+ys[o]+' ';
+      if(src===1||src===2)d+='M190,109 C210,109 210,'+ys[o]+' 226,'+ys[o]+' ';
+    }
+    const p=svgEl.querySelector('#rtLines');if(p)p.setAttribute('d',d);
+  };
+  svgEl.addEventListener('click',e=>{
+    const g=e.target.closest('.rb');if(!g)return;
+    const a=g.dataset.a,c=+g.dataset.c,k=K(c);
+    if(a==='mute'){put(k+'mute',Number(P[k+'mute']||0)===1?0:1);upd();gr();return;}
+    if(c<2){
+      if(a==='lbl'||a==='gain')return jump(c,0,'in'+c);
+      if(a==='gate')return jump(c,0,'in'+c+'-gate');
+      if(a==='comp')return jump(c,0,'in'+c+'-lim');
+      if(a==='peq')return jump(c,3);
+    }else{
+      if(a==='xo')return jump(c,2);
+      if(a==='dly')return jump(c,4);
+      if(a==='peq')return jump(c,3);
+      if(a==='lim')return jump(c,4,'out'+c+'-lim');
+      return jump(c,1,'out'+c);
+    }
+  });
+  U.push(paint);GR.push(paint);
+  m.append(rtCard);
+
+  // ---- MATRIX ROUTING ----
+  const mx=E('div','card','<div class="ctitle">MATRIX ROUTING</div>');
+  for(let o=1;o<=4;o++){
+    const r=E('div','srow'),g=E('div','btn-grid4');g.style.gridTemplateColumns='repeat(3,1fr)';
+    seg(g,'o'+o+'.src',new Array('IN A','IN B','A+B'));
+    r.append(E('label','','OUT '+o),g);mx.append(r);
+  }
+  m.append(mx);
+
+  // ---- XOVER ----
+  const xoCard=E('div','card','<div class="ctitle">Magnitude Xover</div>');
+  const cv=E('canvas');cv.style.height='130px';cv.style.cursor='pointer';cv.title='Buka crossover';
+  cv.onclick=()=>jump(2,2);
+  xoCard.append(cv);
+  const leg=E('div','leg');
+  new Array('Out-1','Out-2','Out-3','Out-4').forEach((n,i)=>{
+    const sp=E('span','',`<i style="background:${OUT_COLS[i]}"></i>${n}`);sp.style.cursor='pointer';sp.onclick=()=>jump(i+2,2);leg.append(sp);
+  });
+  xoCard.append(leg);
+  GR.push(()=>plotMultiXo(cv));
+  m.append(xoCard);
+}
+function chan(m){
+  const stabs=E('div','subtabs');
+  new Array('INPUT','OUTPUT','CROSSOVER','PEQ','DLY / DYN').forEach((n,i)=>{
+    const b=E('button',i===subTab?'on':'',n);
+    b.onclick=()=>{
+      subTab=i;
+      if(i===0&&ch>1)ch=0;
+      if(i>0&&ch<2)ch=2;
+      go(1);
+    };
+    stabs.append(b);
+  });
+  m.append(stabs);
+
+  if(subTab===0){
+    new Array(0,1).forEach(idx=>{
+      const k='i'+idx+'.',j=4+idx;
+      const c=E('div','card');
+      const hdr=E('div','ch-hdr');
+      const val=E('span','ch-val','0.0 dB');
+      hdr.append(E('div','ch-name','IN '+(idx===0?'A':'B')),val);c.id='in'+idx;
+      const vu=E('div','hvu','<i></i>');const vuI=vu.firstChild;
+      VU.push(()=>{const v=vCur[idx];vuI.style.width=(v<=-50?0:Math.min(100,(v+50)*2))+'%';});
+
+      const srow=E('div','hslider-row');
+      const bMin=E('button','step-btn','<'),bMax=E('button','step-btn','>');
+      const sl=E('input','hfader');sl.type='range';sl.min=-12;sl.max=12;sl.step=0.5;
+      const setG=v=>{v=Math.max(-12,Math.min(12,v));put(k+'gain',v);sl.value=v;val.textContent=v.toFixed(1)+' dB';};
+      sl.oninput=()=>setG(+sl.value);
+      bMin.onclick=()=>setG(+(P[k+'gain']??0)-0.5);
+      bMax.onclick=()=>setG(+(P[k+'gain']??0)+0.5);
+      U.push(()=>{const v=+(P[k+'gain']??0);sl.value=v;val.textContent=v.toFixed(1)+' dB';});
+      srow.append(bMin,sl,bMax);
+
+      const g3=E('div','btn-grid4');g3.style.gridTemplateColumns='repeat(3,1fr)';
+      tog(g3,'MUTE',k+'mute','red');
+      tog(g3,'Ø FASE',k+'inv');
+      const bPeq=E('button','gbtn','ATUR PEQ');bPeq.onclick=()=>{ch=idx;subTab=3;go(1);};
+      g3.append(bPeq);
+      c.append(hdr,vu,srow,g3);
+
+      const subT=E('div','ctitle','SUB-HARMONIC SYNTH');subT.style.marginTop='12px';c.append(subT);
+      const gSub=E('div','btn-grid4');gSub.style.gridTemplateColumns='1fr';tog(gSub,'AKTIF (ON)',k+'sub.on');c.append(gSub);
+      sld(c,'LEVEL',k+'sub.lvl',0,100,1,v=>v.toFixed(0)+' %');
+      sld(c,'FREQ',k+'sub.f',50,120,5,v=>v.toFixed(0)+' Hz');
+
+      new Array(new Array('KOMPRESOR','lim.','l'),new Array('GATE','gate.','t')).forEach(item=>{
+        const n=item[0],q=item[1],a=item[2];
+        const g=q=='lim.',kk=k+q,sp=E('span','ch-val');
+        const dt=E('div','ctitle',n);dt.style.marginTop='12px';dt.append(sp);dt.id='in'+idx+'-'+(g?'lim':'gate');c.append(dt);
+        const dcv=E('canvas');dcv.style.height='120px';c.append(dcv);
+        const drawD=()=>plotDyn(dcv,k,g,false,idx);
+        GR.push(drawD);
+        PF.push(()=>{sp.textContent=D[a]?'GR '+(+D[a][j]||0).toFixed(1)+' dB':'';drawD();});
+        const gOn=E('div','btn-grid4');gOn.style.gridTemplateColumns='1fr';tog(gOn,'ON',kk+'on');c.append(gOn);
+        sld(c,'THRESH',kk+'thr',g?-60:-90,g?0:-20,g?.5:1,v=>v+' dB');
+        if(g){
+          sld(c,'RATIO',kk+'rat',1,20,.5,v=>v+':1');
+          sld(c,'KNEE',kk+'knee',0,12,1,v=>v+' dB');
+          sld(c,'MAKEUP',kk+'mk',0,18,.5,v=>v+' dB');
+        }
+        sld(c,'ATTACK',kk+'att',.1,100,.1,v=>v.toFixed(1)+' ms');
+        sld(c,'RELEASE',kk+'rel',10,2000,5,v=>v+' ms');
+      });
+
+      m.append(c);
+    });
+    return;
+  }
+
+  if(subTab===1){
+    new Array(2,3,4,5).forEach(idx=>{
+      const k='o'+(idx-1)+'.';
+      const c=E('div','card');
+      const hdr=E('div','ch-hdr');
+      const val=E('span','ch-val','0.0 dB');
+      hdr.append(E('div','ch-name','OUT '+(idx-1)),val);c.id='out'+idx;
+      const vu=E('div','hvu','<i></i>');const vuI=vu.firstChild;
+      VU.push(()=>{const v=vCur[idx];vuI.style.width=(v<=-50?0:Math.min(100,(v+50)*2))+'%';});
+
+      const srcRow=E('div','btn-grid4');srcRow.style.gridTemplateColumns='repeat(3,1fr)';
+      seg(srcRow,k+'src',new Array('IN A','IN B','A+B'));
+
+      const srow=E('div','hslider-row');
+      const bMin=E('button','step-btn','<'),bMax=E('button','step-btn','>');
+      const sl=E('input','hfader');sl.type='range';sl.min=-12;sl.max=12;sl.step=0.5;
+      const setG=v=>{v=Math.max(-12,Math.min(12,v));put(k+'gain',v);sl.value=v;val.textContent=v.toFixed(1)+' dB';};
+      sl.oninput=()=>setG(+sl.value);
+      bMin.onclick=()=>setG(+(P[k+'gain']??0)-0.5);
+      bMax.onclick=()=>setG(+(P[k+'gain']??0)+0.5);
+      U.push(()=>{const v=+(P[k+'gain']??0);sl.value=v;val.textContent=v.toFixed(1)+' dB';});
+      srow.append(bMin,sl,bMax);
+
+      const g4=E('div','btn-grid4');
+      tog(g4,'MUTE',k+'mute','red');
+      tog(g4,'Ø FASE',k+'inv');
+      const bXo=E('button','gbtn','X-OVER');bXo.onclick=()=>{ch=idx;subTab=2;go(1);};
+      const bPeq=E('button','gbtn','PEQ');bPeq.onclick=()=>{ch=idx;subTab=3;go(1);};
+      g4.append(bXo,bPeq);
+
+      c.append(hdr,vu,srcRow,srow,g4);
+      m.append(c);
+    });
+    return;
+  }
+
+  const chSel=E('div','btn-grid4');chSel.style.gridTemplateColumns=subTab===3?'repeat(6,1fr)':'repeat(4,1fr)';
+  chSel.style.marginBottom='8px';
+  const list=subTab===3?new Array('IN A','IN B','OUT 1','OUT 2','OUT 3','OUT 4'):new Array('OUT 1','OUT 2','OUT 3','OUT 4');
+  list.forEach((n,i)=>{
+    const target=subTab===3?i:i+2;
+    const b=E('button','gbtn'+(ch===target?' on':''),n);
+    b.onclick=()=>{ch=target;go(1);};
+    chSel.append(b);
+  });
+  m.append(chSel);
+  const k=K(ch);
+
+  if(subTab===2){
+    const c=E('div','card','<div class="ctitle">CROSSOVER — OUT '+(ch-1)+'</div>');
+    const cv=E('canvas');c.append(cv);
+    GR.push(()=>plot(cv,xoFn(k),-36,6,new Array(),OUT_COLS[ch-2]));
+    new Array(new Array('hp','HPF'),new Array('lp','LPF')).forEach(item=>{
+      const x=item[0],n=item[1],kk=k+x+'.';
+      c.append(E('div','ctitle',n+' FILTER'));
+      const g1=E('div','btn-grid4');tog(g1,'ON',kk+'on');seg(g1,kk+'type',new Array('Linkw-R','Butter','Bessel'));c.append(g1);
+      const g2=E('div','btn-grid4');g2.style.gridTemplateColumns='repeat(3,1fr)';seg(g2,kk+'slope',new Array('12 dB','24 dB','48 dB'));c.append(g2);
+      lsl(c,'FREQ',kk+'f');
+    });
+    m.append(c);
+  }
+
+  if(subTab===3){
+    const labelCh=ch<2?('IN '+(ch===0?'A':'B')):('OUT '+(ch-1));
+    const c=E('div','card','<div class="ctitle">PEQ 9 BAND — '+labelCh+'</div>');
+    const cv=E('canvas');c.append(cv);
+    GR.push(()=>plot(cv,peqFn(k),-15,15,peqPts(k),'#ff9800'));
+    const bg=E('div','btn-grid4');bg.style.gridTemplateColumns='repeat(9,1fr)';
+    for(let i=0;i<9;i++){
+      const b=E('button','gbtn'+(i===bd?' on':''),i+1);
+      b.style.borderBottom='3px solid '+BC[i];
+      b.onclick=()=>{bd=i;go(1);};
+      bg.append(b);
+    }
+    c.append(bg);
+    const kb=k+'p'+bd+'.';
+    const act=E('div','btn-grid4');act.style.gridTemplateColumns='1fr';tog(act,'BAND '+(bd+1)+' AKTIF',kb+'en');c.append(act);
+    lsl(c,'FREQ',kb+'fx',16,1);
+    sld(c,'GAIN',kb+'g',-15,15,.5,v=>v.toFixed(1)+' dB');
+    sld(c,'Q',kb+'q',.4,12,.1,v=>v.toFixed(1));
+    m.append(c);
+  }
+
+  if(subTab===4){
+    const o=ch-2;
+    const c=E('div','card','<div class="ctitle">DELAY ALIGNMENT — OUT '+(ch-1)+'</div>');
+    sld(c,'DELAY',k+'dly',0,300,.1,v=>v.toFixed(1)+' ms');
+    const cm=E('div','ch-val');cm.style.marginTop='6px';c.append(cm);
+    U.push(()=>{const d=+(P[k+'dly']??0);cm.textContent='Jarak Akustik: '+(d*34.3).toFixed(1)+' cm';});
+    m.append(c);
+
+    new Array(new Array('LIMITER','lim.','l'),new Array('GATE','gate.','t')).forEach(item=>{
+      const n=item[0],q=item[1],a=item[2];
+      const g=q=='lim.',kk=k+q,sp=E('span','ch-val');
+      const c2=E('div','card','<div class="ctitle">'+n+' — OUT '+(ch-1)+'</div>');c2.id='out'+ch+'-'+(g?'lim':'gate');
+      c2.firstChild.append(sp);
+      const dcv=E('canvas');dcv.style.height='120px';c2.append(dcv);
+      const drawD=()=>plotDyn(dcv,k,g,true,ch);
+      GR.push(drawD);
+      PF.push(()=>{sp.textContent=D[a]?'GR '+(+D[a][o]||0).toFixed(1)+' dB':'';drawD();});
+      const gOn=E('div','btn-grid4');gOn.style.gridTemplateColumns='1fr';tog(gOn,'ON',kk+'on');c2.append(gOn);
+      sld(c2,'THRESH',kk+'thr',g?-40:-90,g?0:-20,g?.5:1,v=>v+' dB');
+      if(g)sld(c2,'RATIO',kk+'rat',1,20,.5,v=>v+':1');
+      sld(c2,'ATTACK',kk+'att',.1,100,.1,v=>v.toFixed(1)+' ms');
+      sld(c2,'RELEASE',kk+'rel',10,2000,5,v=>v+' ms');
+      m.append(c2);
+    });
+  }
+}
+function sig(m){
+  setRta(true);
+  let c=E('div','card','<div class="ctitle">TEST SIGNAL GENERATOR</div>');
+  const g=E('div','btn-grid4');g.style.gridTemplateColumns='repeat(3,1fr)';
+  seg(g,'gen',new Array('OFF','WHITE','PINK'));c.append(g);
+  sld(c,'LEVEL','genl',-60,0,1,v=>v+' dB');
+  const tr=E('div','srow');tr.append(E('label','','TIMER'));
+  const tg=E('div','btn-grid4');tg.style.gridTemplateColumns='repeat(4,1fr)';
+  const tmap=new Array(new Array('NONSTOP',0),new Array('30 dtk',30),new Array('60 dtk',60),new Array('5 mnt',300));
+  const tb=tmap.map(t=>{const b=E('button','gbtn',t[0]);b.onclick=()=>{ST.gt=t[1];sysSend('gtimer',t[1]);upd();};tg.append(b);return b;});
+  U.push(()=>tb.forEach((b,i)=>b.classList.toggle('on',+ST.gt===tmap[i][1])));
+  tr.append(tg);c.append(tr);
+  c.append(E('div','note','Generator mati otomatis setelah timer habis.'));
+  m.append(c);
+
+  // ---- RTA ----
+  c=E('div','card','<div class="ctitle">RTA 16 BAND SPECTRUM</div>');
+  const sr=E('div','srow');sr.append(E('label','','SUMBER'));
+  const sg=E('div','btn-grid4');sg.style.gridTemplateColumns='repeat(3,1fr)';
+  const sb=new Array('IN A','IN B','A+B').map((t,i)=>{const b=E('button','gbtn',t);b.onclick=()=>{rtaSrc=i;setRta(true);sb.forEach((x,j)=>x.classList.toggle('on',j===i));};sg.append(b);return b;});
+  sb.forEach((x,j)=>x.classList.toggle('on',j===rtaSrc));
+  sr.append(sg);c.append(sr);
+  const cv=E('canvas');cv.style.height='190px';c.append(cv);
+  c.append(E('div','note','Analyzer membaca sinyal ADC mentah (mis. mikrofon ukur) sebelum generator tes.'));
+  m.append(c);
+  const drawRta=()=>{
+    const x=cv.getContext('2d'),W=cv.width=cv.clientWidth*2,H=cv.height=380;
+    x.fillStyle='#111317';x.fillRect(0,0,W,H);
+    const live=rxChar&&R.length===16;
+    (live?R:new Array(16).fill(-90)).forEach((v,i)=>{
+      const q=Math.min(1,Math.max(0,(v+80)/80)),w=W/16;
+      for(let s2=0,n=Math.floor(q*(H-30)/12);s2<n;s2++){
+        const f=(s2+1)*12/(H-30);
+        x.fillStyle=f>.85?'#e53935':f>.6?'#ff9800':'#25c26e';
+        x.fillRect(i*w+3,H-18-(s2+1)*12+2,w-6,9);
+      }
+    });
+    x.fillStyle='#8b93a1';x.font='20px ui-monospace,monospace';
+    x.fillText('25Hz',6,H-3);x.fillText('1kHz',W/2-18,H-3);x.fillText('18kHz',W-58,H-3);
+    if(!rxChar){x.fillStyle='#ffb057';x.font='bold 22px sans-serif';x.fillText('Belum terhubung',24,30);}
+  };
+  PF.push(drawRta);GR.push(drawRta);
+
+  // ---- AUTO EQ ----
+  c=E('div','card','<div class="ctitle">AUTO EQ (PINK NOISE + MIKROFON)</div>');
+  c.append(E('div','note','1) Pasang mikrofon ukur ke input yang dipilih di atas. 2) Nyalakan pink noise. 3) Ukur 5 detik. 4) Terapkan ke PEQ kanal output.'));
+  const r1=E('div','srow');r1.append(E('label','','TARGET'));
+  const og=E('div','btn-grid4');og.style.gridTemplateColumns='repeat(5,1fr)';
+  const ob=new Array('OUT 1','OUT 2','OUT 3','OUT 4','SEMUA').map((t,i)=>{const b=E('button','gbtn',t);b.onclick=()=>{AE.out=i;ob.forEach((x,j)=>x.classList.toggle('on',j===i));};og.append(b);return b;});
+  ob.forEach((x,j)=>x.classList.toggle('on',j===AE.out));
+  r1.append(og);c.append(r1);
+  const r2=E('div','srow');r2.append(E('label','','KURVA'));
+  const hg=E('div','btn-grid4');hg.style.gridTemplateColumns='repeat(2,1fr)';
+  const hb=new Array('FLAT','HOUSE -1.5 dB/okt').map((t,i)=>{const b=E('button','gbtn',t);b.onclick=()=>{AE.house=i===1;hb.forEach((x,j)=>x.classList.toggle('on',(j===1)===AE.house));if(AE.raw)aeShow();};hg.append(b);return b;});
+  hb.forEach((x,j)=>x.classList.toggle('on',(j===1)===AE.house));
+  r2.append(hg);c.append(r2);
+  const steps=E('div','aestep');
+  const bN=E('button','gbtn','1. PINK ON'),bM=E('button','gbtn on','2. UKUR 5 dtk'),bA=E('button','gbtn on','3. TERAPKAN'),bS=E('button','gbtn red','STOP');
+  steps.append(bN,bM,bA,bS);c.append(steps);
+  const aeCv=E('canvas');aeCv.style.height='150px';aeCv.style.marginTop='8px';c.append(aeCv);
+  const tblBox=E('div');c.append(tblBox);
+  const bClr=E('button','gbtn red btn-full','RESET PEQ TARGET');c.append(bClr);
+  m.append(c);
+
+  const targets=()=>AE.out===4?new Array(2,3,4,5):new Array(AE.out+2);
+  bN.onclick=()=>{if(!rxChar){alert('Hubungkan Bluetooth terlebih dahulu!');return}put('gen',2);put('genl',-30);setRta(true);msg('PINK ON');upd();};
+  bS.onclick=()=>{put('gen',0);AE.collect=false;msg('NOISE OFF');upd();};
+  bM.onclick=()=>{
+    if(!rxChar){alert('Hubungkan Bluetooth terlebih dahulu!');return}
+    if(Number(P['gen']||0)!==2){alert('Nyalakan PINK noise dulu (tombol 1).');return}
+    setRta(true);AE.buf=new Array();AE.collect=true;bM.disabled=true;
+    let t=5;bM.textContent='Ukur '+t+'...';
+    const iv=setInterval(()=>{t--;bM.textContent='Ukur '+t+'...';if(t<=0){clearInterval(iv);AE.collect=false;bM.disabled=false;bM.textContent='2. UKUR 5 dtk';aeFinish();}},1000);
+  };
+  const aeFinish=()=>{
+    if(AE.buf.length<5){msg('DATA KURANG');return;}
+    const avg=new Array(16).fill(0);
+    for(let i=0;i<16;i++){let p=0;AE.buf.forEach(r=>{p+=Math.pow(10,(r[i]??-90)/10)});avg[i]=10*Math.log10(p/AE.buf.length+1e-12);}
+    AE.raw=avg;aeShow();msg('UKUR SELESAI');
+  };
+  const aeCalc=()=>{
+    const avg=AE.raw,ref=new Array(5,6,7,8,9,10,11).reduce((a,i)=>a+avg[i],0)/7,slope=AE.house?-1.5:0;
+    const tgt=RTA_F.map(f=>ref+slope*Math.log2(f/1000));
+    let e=avg.map((v,i)=>v-tgt[i]);
+    e=e.map((v,i)=>.25*e[Math.max(0,i-1)]+.5*v+.25*e[Math.min(15,i+1)]);
+    const cand=new Array();
+    for(let i=1;i<=14;i++){let gg=-e[i]*0.8;gg=Math.max(-9,Math.min(6,gg));if(Math.abs(gg)>=1)cand.push({i,g:Math.round(gg*2)/2,f:RTA_F[i]});}
+    cand.sort((a,b)=>Math.abs(b.g)-Math.abs(a.g));
+    const pick=cand.slice(0,9).sort((a,b)=>a.f-b.f);
+    return{tgt,e,pick};
+  };
+  const aeShow=()=>{
+    if(!AE.raw)return;
+    AE.res=aeCalc();
+    const x=aeCv.getContext('2d'),W=aeCv.width=aeCv.clientWidth*2,H=aeCv.height=aeCv.clientHeight*2;
+    x.fillStyle='#111317';x.fillRect(0,0,W,H);
+    const X=i=>(i+.5)/16*W,Y=d=>H/2-Math.max(-12,Math.min(12,d))/12*(H/2-14);
+    x.strokeStyle='#232832';x.lineWidth=1;
+    new Array(-12,-6,0,6,12).forEach(d=>{x.beginPath();x.moveTo(0,Y(d));x.lineTo(W,Y(d));x.stroke()});
+    x.strokeStyle='#ff9800';x.lineWidth=3;x.beginPath();
+    AE.res.e.forEach((v,i)=>{i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v))});x.stroke();
+    x.fillStyle='#25c26e';
+    AE.res.pick.forEach(p=>{x.beginPath();x.arc(X(p.i),Y(p.g),7,0,7);x.fill()});
+    x.fillStyle='#8b93a1';x.font='18px ui-monospace,monospace';x.fillText('+12',2,18);x.fillText('-12',2,H-4);
+    x.fillText('oranye: selisih terukur (dB) | hijau: koreksi PEQ',W/2-210,H-4);
+    let h='<table class="aetbl"><tr><th>BAND</th><th>FREQ</th><th>GAIN</th><th>Q</th></tr>';
+    AE.res.pick.forEach((p,i)=>{h+='<tr><td>B'+(i+1)+'</td><td>'+fq(p.f)+'</td><td>'+(p.g>0?'+':'')+p.g.toFixed(1)+' dB</td><td>2.0</td></tr>';});
+    if(!AE.res.pick.length)h+='<tr><td colspan="4">Respons sudah cukup rata, tidak perlu koreksi.</td></tr>';
+    tblBox.innerHTML=h+'</table>';
+  };
+  bA.onclick=()=>{
+    if(!AE.res){alert('Lakukan pengukuran dulu (tombol 2).');return}
+    if(!rxChar){alert('Hubungkan Bluetooth terlebih dahulu!');return}
+    if(!confirm('Terapkan hasil ke PEQ '+(AE.out===4?'semua output':'OUT '+(AE.out+1))+'? PEQ yang ada akan ditimpa.'))return;
+    targets().forEach(cc=>{
+      const k=K(cc);
+      for(let b=0;b<9;b++){
+        const p=AE.res.pick[b];
+        if(p){put(k+'p'+b+'.fx',p.f);put(k+'p'+b+'.g',p.g);put(k+'p'+b+'.q',2);put(k+'p'+b+'.en',1);}
+        else{put(k+'p'+b+'.g',0);put(k+'p'+b+'.en',0);}
+      }
+    });
+    msg('PEQ DITERAPKAN');upd();gr();
+  };
+  bClr.onclick=()=>{
+    if(!rxChar){alert('Hubungkan Bluetooth terlebih dahulu!');return}
+    if(!confirm('Matikan semua band PEQ pada target?'))return;
+    targets().forEach(cc=>{const k=K(cc);for(let b=0;b<9;b++){put(k+'p'+b+'.g',0);put(k+'p'+b+'.en',0);}});
+    msg('PEQ DIRESET');upd();gr();
+  };
+  U.push(()=>{bN.classList.toggle('on',Number(P['gen']||0)===2)});
+  if(AE.raw)aeShow();
+}
+
+function sys(m){
+  let c=E('div','card','<div class="ctitle">PRESET MEMORY<span class="note">● = aktif</span></div>');
+  for(let i=0;i<5;i++){
+    const r=E('div','row'),st=E('output'),a=E('button','gbtn','Panggil'),n=E('button','gbtn','Nama'),b=E('button','gbtn on','Simpan');
+    st.style.cssText='flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+    [a,n,b].forEach(x=>x.style.padding='7px 8px');
+    const lb=E('label','','SLOT '+(i+1));lb.style.width='50px';
+    r.append(lb,st,a,n,b);
+    a.onclick=()=>{if(!ST.slots[i]){msg('SLOT KOSONG');return}bleWrite('PRE:load:'+(i+1)+'\n')};
+    n.onclick=()=>renameSlot(i);
+    b.onclick=()=>{if(!ST.slots[i]||confirm('Timpa preset slot '+(i+1)+'?'))bleWrite('PRE:save:'+(i+1)+'\n')};
+    c.append(r);
+    U.push(()=>{st.textContent=ST.slots[i]?(slotName(i)+(ST.ap===i+1?' ●':'')):'KOSONG';st.style.color=ST.slots[i]?'#25c26e':'#8b93a1';});
+  }
+  const bR=E('button','gbtn red btn-full','RESET SEMUA KE DEFAULT');
+  bR.onclick=()=>{if(!rxChar){alert('Hubungkan Bluetooth terlebih dahulu!');return}if(confirm('Reset semua pengaturan DSP ke default? Preset tersimpan tidak terhapus.'))bleWrite('RESET\n')};
+  c.append(bR);
+  m.append(c);
+
+  c=E('div','card','<div class="ctitle">MASTER &amp; LAYAR LCD</div>');
+  const mkS=(lb,key,mn,mx,fm)=>{
+    const r=E('div','row'),i=E('input','hfader'),o=E('output');
+    i.type='range';i.min=mn;i.max=mx;i.step=1;
+    r.append(E('label','',lb),i,o);
+    i.oninput=()=>{ST[key==='master'?'ms':key==='bright'?'br':'gt']=+i.value;o.textContent=fm(+i.value);sysSend(key,+i.value)};
+    U.push(()=>{const v=+(ST[key==='master'?'ms':key==='bright'?'br':'gt']??0);i.value=v;o.textContent=fm(v)});
+    c.append(r);
+  };
+  mkS('MASTER','master',-60,0,v=>(v<=-60?'-∞':v)+' dB');
+  mkS('KECERAHAN','bright',10,100,v=>v+' %');
+  m.append(c);
+
+  c=E('div','card','<div class="ctitle">DIAGNOSA PERANGKAT</div>');
+  const dg=E('div','diag');
+  const cell=(t)=>{const d=E('div','dcell','<b>'+t+'</b><span>-</span>');dg.append(d);return d.querySelector('span');};
+  const sCpu=cell('BEBAN CPU DSP'),sTmp=cell('SUHU CHIP'),sFw=cell('FIRMWARE'),sPs=cell('PSRAM'),sBle=cell('BLUETOOTH'),sRev=cell('REVISI DATA');
+  c.append(dg);
+  const bD=E('button','gbtn btn-full','MUAT ULANG DATA DARI ALAT');bD.onclick=()=>{if(rxChar)bleWrite('DUMP\n');else msg('OFFLINE')};
+  c.append(bD);
+  const diag=()=>{
+    const on=!!rxChar;
+    sCpu.textContent=on&&D.cpu!=null?(+D.cpu).toFixed(0)+' %':'-';sCpu.className=on&&D.cpu>80?'bad':'';
+    sTmp.textContent=on&&D.tc!=null?(+D.tc).toFixed(0)+' °C':'-';sTmp.className=on&&D.tc>75?'bad':'';
+    sFw.textContent='v'+(ST.fw||'-');
+    sPs.textContent=on?(ST.ps?'OK':'TIDAK ADA'):'-';sPs.className=on?(ST.ps?'ok':'bad'):'';
+    sBle.textContent=on?'TERHUBUNG':'OFFLINE';sBle.className=on?'ok':'bad';
+    sRev.textContent=D.rev!=null?D.rev:'-';
+  };
+  U.push(diag);PF.push(diag);
+  m.append(c);
+
+  if(!window.__NATIVE_APP){
+  c=E('div','card','<div class="ctitle">APLIKASI</div>');
+  c.append(E('div','note','Pasang sebagai aplikasi di Android atau PC: tampil layar penuh, ikon sendiri, dan bisa dibuka tanpa internet.'));
+  const bI=E('button','gbtn on btn-full',window.matchMedia('(display-mode: standalone)').matches?'SUDAH TERPASANG':'INSTAL APLIKASI');
+  bI.style.marginTop='8px';
+  bI.onclick=async()=>{
+    if(window.matchMedia('(display-mode: standalone)').matches){msg('SUDAH TERPASANG');return}
+    if(installEv){installEv.prompt();await installEv.userChoice;installEv=null;return}
+    alert('Android (Chrome): menu ⋮ lalu "Instal aplikasi" / "Tambahkan ke layar utama".\nPC (Chrome/Edge): ikon instal di ujung kanan kolom alamat, atau menu ⋮ lalu "Instal IMP AUDIO DLMS".\n\nCatatan: iPhone/iPad (Safari) belum mendukung Web Bluetooth.');
+  };
+  c.append(bI);
+  m.append(c);
+  }
+
+  c=E('div','card','<div class="ctitle">SCREENSAVER LCD</div>');
+  const gSs=E('div','btn-grid4');gSs.style.gridTemplateColumns='1fr';
+  tog(gSs,'AKTIFKAN SCREENSAVER','ss.on');c.append(gSs);
+  sld(c,'WAKTU','ss.sec',10,300,10,v=>v+' dtk');
+  m.append(c);
+  
+  c=E('div','card','<div class="ctitle">TEMA WARNA LCD</div>');
+  const gTh=E('div','btn-grid4');
+  new Array('PRO BLUE','AMBER','EMERALD','CRIMSON').forEach((nm,idx)=>{
+    const b=E('button','gbtn',nm);
+    b.onclick=()=>{ST.theme=idx;bleWrite('SYS:theme='+idx+'\n');upd();};
+    U.push(()=>b.classList.toggle('on',Number(ST.theme||0)===idx));
+    gTh.append(b);
+  });
+  c.append(gTh);m.append(c);
+
+  c=E('div','card','<div class="ctitle">LOGO BOOTING LCD (320x240)</div>');
+  const lb=E('div','lbox'),pv=E('canvas');pv.id='lprev';pv.width=320;pv.height=240;
+  pv.style.touchAction='none';pv.style.cursor='grab';
+  const pctx=pv.getContext('2d');pctx.fillStyle='#000';pctx.fillRect(0,0,320,240);pctx.fillStyle='#ff9800';pctx.font='bold 22px sans-serif';pctx.fillText('PREVIEW 320x240',58,126);
+  const col=E('div');col.style.cssText='flex:1;display:flex;flex-direction:column;gap:6px';
+  const bPick=E('button','gbtn','1. Pilih Gambar'),fi=E('input');fi.type='file';fi.accept='image/*';fi.style.display='none';
+
+  const modeRow=E('div','btn-grid4');modeRow.style.gridTemplateColumns='1fr 1fr';modeRow.style.marginTop='0';
+  const bCrop=E('button','gbtn on','PENUH (CROP)');
+  const bFit=E('button','gbtn','UTUH (FIT)');
+  modeRow.append(bCrop,bFit);
+
+  const zRow=E('div','row');zRow.style.margin='2px 0';
+  const zLbl=E('label','','ZOOM');zLbl.style.width='40px';
+  const zSl=E('input','hfader');zSl.type='range';zSl.min=50;zSl.max=250;zSl.value=100;zSl.style.height='24px';
+  zRow.append(zLbl,zSl);
+
+  const bUp=E('button','gbtn on','2. Kirim HD ke LCD'),bRs=E('button','gbtn red','Reset Logo');
+  let rgbBuf=null,curImg=null,cropMode=true,imgZoom=1.0,panX=0,panY=0,dragStart=null;
+
+  const renderLogoPreview=()=>{
+    if(!curImg)return;
+    pctx.fillStyle='#000';pctx.fillRect(0,0,320,240);
+    const baseSc=cropMode?Math.max(320/curImg.width,240/curImg.height):Math.min(320/curImg.width,240/curImg.height);
+    const sc=baseSc*imgZoom;
+    const nw=curImg.width*sc,nh=curImg.height*sc;
+    pctx.drawImage(curImg,(320-nw)/2+panX*2,(240-nh)/2+panY*2,nw,nh);
+    const d=pctx.getImageData(0,0,320,240).data;rgbBuf=new Uint8Array(320*240*2);
+    for(let i=0,j=0;i<d.length;i+=4,j+=2){const c565=((d[i]&0xF8)<<8)|((d[i+1]&0xFC)<<3)|(d[i+2]>>3);rgbBuf[j]=c565&0xFF;rgbBuf[j+1]=(c565>>8)&0xFF;}
+  };
+
+  bCrop.onclick=()=>{cropMode=true;imgZoom=1.0;zSl.value=100;panX=0;panY=0;bCrop.classList.add('on');bFit.classList.remove('on');renderLogoPreview();};
+  bFit.onclick=()=>{cropMode=false;imgZoom=1.0;zSl.value=100;panX=0;panY=0;bFit.classList.add('on');bCrop.classList.remove('on');renderLogoPreview();};
+  zSl.oninput=()=>{imgZoom=(+zSl.value)/100;renderLogoPreview();};
+
+  const getPt=e=>e.touches?{x:e.touches[0].clientX,y:e.touches[0].clientY}:{x:e.clientX,y:e.clientY};
+  const onDown=e=>{if(!curImg)return;dragStart=getPt(e);};
+  const onMove=e=>{if(!dragStart||!curImg)return;e.preventDefault();const p=getPt(e);panX+=(p.x-dragStart.x);panY+=(p.y-dragStart.y);dragStart=p;renderLogoPreview();};
+  const onUp=()=>{dragStart=null;};
+  pv.addEventListener('mousedown',onDown);window.addEventListener('mousemove',onMove);window.addEventListener('mouseup',onUp);
+  pv.addEventListener('touchstart',onDown,{passive:false});pv.addEventListener('touchmove',onMove,{passive:false});pv.addEventListener('touchend',onUp);
+
+  bPick.onclick=()=>fi.click();
+  fi.onchange=e=>{
+    const f=e.target.files[0];if(!f)return;
+    const img=new Image();
+    img.onload=()=>{
+      curImg=img;imgZoom=1.0;zSl.value=100;panX=0;panY=0;
+      renderLogoPreview();
+      msg('SIAP KIRIM HD');
+    };
+    img.src=URL.createObjectURL(f);
+  };
+
+  bUp.onclick=async()=>{
+    if(!rxChar){alert('Hubungkan Bluetooth terlebih dahulu!');return}
+    if(!rgbBuf){alert('Pilih gambar terlebih dahulu!');return}
+    if(isUploadingLogo)return;
+
+    isUploadingLogo=true;
+    bUp.disabled=true;
+    bPick.disabled=true;
+    bRs.disabled=true;
+
+    // 4096 byte per paket (hanya 38 paket untuk 320x240 HD)
+    const total=rgbBuf.length,chunk=4096;
+    try{
+      for(let off=0,idx=0;off<total;off+=chunk,idx++){
+        const slice=rgbBuf.subarray(off,off+chunk);
+        let hex='';
+        for(let b of slice)hex+=b.toString(16).padStart(2,'0');
+        
+        const isLast=(off+chunk>=total);
+        const m=idx==0?'0':(isLast?'end':'1');
+        bUp.textContent='Kirim '+Math.round(((off+slice.length)/total)*100)+'%';
+
+        if(!isLast){
+          const ackP=new Promise(res=>{
+            const t=setTimeout(()=>{logoAck=null;res();},800);
+            logoAck=()=>{clearTimeout(t);res();};
+          });
+          await bleWriteLogo('LOGO:'+m+':'+hex+'\n');
+          await ackP;
+        }else{
+          await bleWriteLogo('LOGO:'+m+':'+hex+'\n');
+        }
+      }
+      msg('LOGO HD SUKSES');
+    }catch(e){
+      console.error(e);
+      msg('GAGAL KIRIM');
+    }finally{
+      isUploadingLogo=false;
+      bUp.disabled=false;
+      bPick.disabled=false;
+      bRs.disabled=false;
+      bUp.textContent='2. Kirim HD ke LCD';
+    }
+  };
+
+  bRs.onclick=()=>{if(confirm('Kembalikan logo ke default?'))bleWrite('LOGO:reset\n')};
+  col.append(fi,bPick,modeRow,zRow,bUp,bRs);lb.append(pv,col);c.append(lb);m.append(c);
+}
+
+const V=new Array(mix,chan,sig,sys);
+function go(t){
+  const y=scrollY,prev=tab;if(t!=null)tab=t;
+  if(prev===2&&tab!==2)setRta(false);
+  U=new Array();PF=new Array();GR=new Array();VU=new Array();
+  $('#v').innerHTML='';
+  V[tab]($('#v'));
+  document.querySelectorAll('#nv button').forEach((b,i)=>b.classList.toggle('on',i===tab));
+  upd();gr();
+  if(scrollTarget){
+    const el=document.getElementById(scrollTarget);scrollTarget=null;
+    if(el){el.scrollIntoView({block:'start'});window.scrollBy(0,-52);return;}
+  }
+  scrollTo(0,y);
+}
+document.querySelectorAll('#nv button').forEach((b,i)=>{b.onclick=()=>{go(i);scrollTo(0,0);}});
+go(0);
+</script>
+</body>
+</html>
