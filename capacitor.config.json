@@ -1,0 +1,16 @@
+{
+  "appId": "id.imp.audiodlms",
+  "appName": "IMP AUDIO DLMS",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "plugins": {
+    "BluetoothLe": {
+      "displayStrings": {
+        "scanning": "Mencari alat...",
+        "cancel": "Batal",
+        "availableDevices": "Alat yang ditemukan",
+        "noDeviceFound": "Alat tidak ditemukan"
+      }
+    }
+  }
+}
